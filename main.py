@@ -196,7 +196,7 @@ def _get_clipboard_safe(page: ft.Page) -> str:
 def _mostrar_aviso(page: ft.Page, mensagem: str, cor_fundo: str = "#166534"):
     try:
         sb = ft.SnackBar(
-            content=ft.Text(mensagem, size=18, color="#FFFFFF"),
+            content=ft.Text(mensagem, size=16, color="#FFFFFF"),
             bgcolor=cor_fundo,
         )
         if hasattr(page, "show_dialog"):
@@ -213,14 +213,13 @@ def main(page: ft.Page):
     page.title = "Localização com CEP"
     page.bgcolor = "#0F172A"
     page.theme_mode = ft.ThemeMode.DARK
-    page.padding = ft.Padding.symmetric(horizontal=12, vertical=16)
-    page.scroll = ft.ScrollMode.AUTO
+    page.padding = 0
 
     endereco_atual = {"texto": ""}
 
     titulo = ft.Text(
         "📍 Localização para Endereço",
-        size=26,
+        size=24,
         weight=ft.FontWeight.BOLD,
         color="#F8FAFC",
         text_align=ft.TextAlign.CENTER,
@@ -228,24 +227,24 @@ def main(page: ft.Page):
 
     subtitulo = ft.Text(
         "No WhatsApp, toque na localização e escolha abrir com este aplicativo.",
-        size=16,
+        size=15,
         color="#CBD5E1",
         text_align=ft.TextAlign.CENTER,
     )
 
     status_text = ft.Text(
         "Aguardando localização do WhatsApp...",
-        size=18,
+        size=16,
         weight=ft.FontWeight.W_600,
         color="#38BDF8",
         text_align=ft.TextAlign.CENTER,
     )
 
-    loader = ft.ProgressRing(visible=False, color="#38BDF8", width=42, height=42)
+    loader = ft.ProgressRing(visible=False, color="#38BDF8", width=38, height=38)
 
     txt_endereco = ft.Text(
         "Nenhum endereço carregado ainda.",
-        size=20,
+        size=18,
         weight=ft.FontWeight.BOLD,
         color="#FFFFFF",
         selectable=True,
@@ -254,21 +253,23 @@ def main(page: ft.Page):
 
     txt_cep = ft.Text(
         "",
-        size=26,
+        size=22,
         weight=ft.FontWeight.BOLD,
         color="#4ADE80",
         selectable=True,
+        text_align=ft.TextAlign.CENTER,
     )
 
     txt_coords = ft.Text(
         "",
-        size=14,
+        size=13,
         color="#94A3B8",
+        text_align=ft.TextAlign.CENTER,
     )
 
     feedback_copia = ft.Text(
         "",
-        size=20,
+        size=16,
         weight=ft.FontWeight.BOLD,
         color="#4ADE80",
         text_align=ft.TextAlign.CENTER,
@@ -286,59 +287,67 @@ def main(page: ft.Page):
         feedback_copia.color = "#4ADE80"
         _mostrar_aviso(page, "Endereço copiado! Agora é só colar no Waze ou Google Maps.")
 
-    btn_copiar = ft.Container(
+    btn_copiar = ft.FilledButton(
         content=ft.Row(
             [
-                ft.Icon("copy", size=32, color="#FFFFFF"),
-                ft.Text("COPIAR ENDEREÇO", size=22, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
+                ft.Icon("copy", size=24, color="#0F172A"),
+                ft.Text(
+                    "COPIAR ENDEREÇO",
+                    size=18,
+                    weight=ft.FontWeight.BOLD,
+                    color="#0F172A",
+                ),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
-            spacing=12,
+            spacing=10,
         ),
-        bgcolor="#000000",
-        height=76,
-        width=float("inf"),
-        border=ft.Border.all(2, "#FFFFFF"),
-        border_radius=16,
-        alignment=ft.Alignment(0, 0),
-        padding=ft.Padding.symmetric(horizontal=12, vertical=8),
-        ink=True,
+        bgcolor="#38BDF8",
+        height=58,
+        style=ft.ButtonStyle(
+            shape=ft.RoundedRectangleBorder(radius=14),
+        ),
         on_click=copiar_endereco,
     )
 
     card_resultado = ft.Container(
         content=ft.Column(
             [
-                ft.Text("ENDEREÇO ENCONTRADO:", size=15, weight=ft.FontWeight.BOLD, color="#94A3B8"),
+                ft.Text(
+                    "ENDEREÇO ENCONTRADO",
+                    size=13,
+                    weight=ft.FontWeight.BOLD,
+                    color="#94A3B8",
+                    text_align=ft.TextAlign.CENTER,
+                ),
                 txt_endereco,
-                ft.Divider(color="#334155"),
+                ft.Divider(height=8, color="#334155"),
                 txt_cep,
                 txt_coords,
-                ft.Container(height=10),
-                btn_copiar,
+                ft.Container(height=4),
+                ft.Container(content=btn_copiar, width=float("inf")),
                 feedback_copia,
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=12,
+            spacing=10,
         ),
         bgcolor="#1E293B",
-        border=ft.Border.all(2, "#38BDF8"),
+        border=ft.Border.all(1.5, "#38BDF8"),
         border_radius=18,
-        padding=ft.Padding.symmetric(horizontal=14, vertical=18),
-        width=float("inf"),
+        padding=ft.Padding.all(18),
     )
 
     campo_link = ft.TextField(
         label="Ou cole aqui o link/localização do WhatsApp",
         hint_text="Ex: https://maps.google.com/?q=-22.739,-45.591",
-        text_size=18,
+        text_size=16,
         border_color="#475569",
         focused_border_color="#38BDF8",
         bgcolor="#1E293B",
         color="#FFFFFF",
         multiline=True,
-        min_lines=1,
-        max_lines=3,
+        min_lines=2,
+        max_lines=4,
+        border_radius=12,
     )
 
     def processar_texto_recebido(texto_entrada: str):
@@ -398,36 +407,40 @@ def main(page: ft.Page):
             status_text.color = "#FBBF24"
             page.update()
 
-    btn_colar_buscar = ft.Container(
+    btn_colar_buscar = ft.FilledButton(
         content=ft.Row(
             [
-                ft.Icon("content_paste", size=26, color="#FFFFFF"),
-                ft.Text("COLAR LINK E BUSCAR", size=18, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
+                ft.Icon("content_paste", size=22, color="#FFFFFF"),
+                ft.Text(
+                    "COLAR LINK E BUSCAR",
+                    size=16,
+                    weight=ft.FontWeight.BOLD,
+                    color="#FFFFFF",
+                ),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=10,
         ),
-        bgcolor="#000000",
-        height=62,
-        width=float("inf"),
-        border=ft.Border.all(2, "#FFFFFF"),
-        border_radius=14,
-        alignment=ft.Alignment(0, 0),
-        padding=ft.Padding.symmetric(horizontal=10, vertical=8),
-        ink=True,
+        bgcolor="#2563EB",
+        height=54,
+        style=ft.ButtonStyle(
+            shape=ft.RoundedRectangleBorder(radius=14),
+        ),
         on_click=colar_e_buscar,
     )
 
-    btn_buscar = ft.Container(
-        content=ft.Text("Buscar endereço do texto digitado", size=16, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
-        bgcolor="#000000",
-        height=50,
-        width=float("inf"),
-        border=ft.Border.all(2, "#FFFFFF"),
-        border_radius=14,
-        alignment=ft.Alignment(0, 0),
-        padding=ft.Padding.symmetric(horizontal=10, vertical=8),
-        ink=True,
+    btn_buscar = ft.OutlinedButton(
+        content=ft.Text(
+            "Buscar endereço do texto digitado",
+            size=15,
+            weight=ft.FontWeight.W_600,
+            color="#E2E8F0",
+        ),
+        height=48,
+        style=ft.ButtonStyle(
+            side=ft.BorderSide(1.5, "#64748B"),
+            shape=ft.RoundedRectangleBorder(radius=14),
+        ),
         on_click=ao_clicar_buscar,
     )
 
@@ -439,22 +452,30 @@ def main(page: ft.Page):
 
     page.on_route_change = on_route_change
 
+    conteudo_rolavel = ft.Column(
+        [
+            titulo,
+            subtitulo,
+            ft.Row([loader], alignment=ft.MainAxisAlignment.CENTER),
+            status_text,
+            card_resultado,
+            ft.Divider(height=12, color="#334155"),
+            campo_link,
+            ft.Container(content=btn_colar_buscar, width=float("inf")),
+            ft.Container(content=btn_buscar, width=float("inf")),
+            ft.Container(height=24),
+        ],
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        spacing=14,
+        scroll=ft.ScrollMode.AUTO,
+    )
+
     page.add(
-        ft.Column(
-            [
-                titulo,
-                subtitulo,
-                ft.Row([loader], alignment=ft.MainAxisAlignment.CENTER),
-                status_text,
-                card_resultado,
-                ft.Divider(height=24, color="#334155"),
-                campo_link,
-                btn_colar_buscar,
-                btn_buscar,
-            ],
-            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-            spacing=14,
-            width=float("inf"),
+        ft.SafeArea(
+            content=ft.Container(
+                content=conteudo_rolavel,
+                padding=ft.Padding.symmetric(horizontal=16, vertical=16),
+            ),
             expand=True,
         )
     )
