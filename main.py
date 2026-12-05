@@ -213,7 +213,7 @@ def main(page: ft.Page):
     page.title = "Localização com CEP"
     page.bgcolor = "#0F172A"
     page.theme_mode = ft.ThemeMode.DARK
-    page.padding = ft.padding.symmetric(horizontal=12, vertical=16)
+    page.padding = ft.Padding.symmetric(horizontal=12, vertical=16)
     page.scroll = ft.ScrollMode.AUTO
 
     endereco_atual = {"texto": ""}
@@ -301,7 +301,7 @@ def main(page: ft.Page):
         border=ft.Border.all(2, "#FFFFFF"),
         border_radius=16,
         alignment=ft.Alignment(0, 0),
-        padding=ft.padding.symmetric(horizontal=12, vertical=8),
+        padding=ft.Padding.symmetric(horizontal=12, vertical=8),
         ink=True,
         on_click=copiar_endereco,
     )
@@ -324,7 +324,7 @@ def main(page: ft.Page):
         bgcolor="#1E293B",
         border=ft.Border.all(2, "#38BDF8"),
         border_radius=18,
-        padding=ft.padding.symmetric(horizontal=14, vertical=18),
+        padding=ft.Padding.symmetric(horizontal=14, vertical=18),
         width=float("inf"),
     )
 
@@ -413,7 +413,7 @@ def main(page: ft.Page):
         border=ft.Border.all(2, "#FFFFFF"),
         border_radius=14,
         alignment=ft.Alignment(0, 0),
-        padding=ft.padding.symmetric(horizontal=10, vertical=8),
+        padding=ft.Padding.symmetric(horizontal=10, vertical=8),
         ink=True,
         on_click=colar_e_buscar,
     )
@@ -426,7 +426,7 @@ def main(page: ft.Page):
         border=ft.Border.all(2, "#FFFFFF"),
         border_radius=14,
         alignment=ft.Alignment(0, 0),
-        padding=ft.padding.symmetric(horizontal=10, vertical=8),
+        padding=ft.Padding.symmetric(horizontal=10, vertical=8),
         ink=True,
         on_click=ao_clicar_buscar,
     )
