@@ -165,6 +165,41 @@ def _buscar_cep_viacep(estado: str, cidade: str, rua: str) -> str:
     return ""
 
 
+def _set_clipboard_safe(page: ft.Page, texto: str):
+    if hasattr(page, "set_clipboard"):
+        page.set_clipboard(texto)
+        return
+    if hasattr(ft, "Clipboard"):
+        clip = ft.Clipboard()
+        res = clip.set(texto)
+        if hasattr(res, "__await__"):
+            page.run_task(lambda: res)
+
+
+def _get_clipboard_safe(page: ft.Page) -> str:
+    if hasattr(page, "get_clipboard"):
+        val = page.get_clipboard()
+        if isinstance(val, str):
+            return val
+    return ""
+
+
+def _mostrar_aviso(page: ft.Page, mensagem: str, cor_fundo: str = "#166534"):
+    try:
+        sb = ft.SnackBar(
+            content=ft.Text(mensagem, size=18, color="#FFFFFF"),
+            bgcolor=cor_fundo,
+        )
+        if hasattr(page, "show_dialog"):
+            page.show_dialog(sb)
+        else:
+            page.overlay.append(sb)
+            sb.open = True
+            page.update()
+    except Exception:
+        page.update()
+
+
 def main(page: ft.Page):
     page.title = "Localização com CEP"
     page.bgcolor = "#0F172A"
@@ -236,16 +271,12 @@ def main(page: ft.Page):
             page.update()
             return
 
-        page.set_clipboard(endereco_atual["texto"])
+        _set_clipboard_safe(page, endereco_atual["texto"])
         feedback_copia.value = "✅ ENDEREÇO COPIADO COM SUCESSO!"
         feedback_copia.color = "#4ADE80"
-        page.snack_bar = ft.SnackBar(
-            content=ft.Text("Endereço copiado! Agora é só colar no Waze ou Google Maps.", size=18),
-        )
-        page.snack_bar.open = True
-        page.update()
+        _mostrar_aviso(page, "Endereço copiado! Agora é só colar no Waze ou Google Maps.")
 
-    btn_copiar = ft.FilledButton(
+    btn_copiar = ft.Container(
         content=ft.Row(
             [
                 ft.Icon(ft.icons.COPY_ALL, size=32, color="#FFFFFF"),
@@ -254,14 +285,12 @@ def main(page: ft.Page):
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=12,
         ),
+        bgcolor="#000000",
         height=76,
         width=420,
-        style=ft.ButtonStyle(
-            bgcolor="#000000",
-            color="#FFFFFF",
-            side=ft.BorderSide(2, "#FFFFFF"),
-            shape=ft.RoundedRectangleBorder(radius=16),
-        ),
+        border=ft.border.all(2, "#FFFFFF"),
+        border_radius=16,
+        alignment=ft.Alignment(0, 0),
         on_click=copiar_endereco,
     )
 
@@ -280,6 +309,7 @@ def main(page: ft.Page):
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=12,
         ),
+        bgcolor="#1E293B",
         border=ft.border.all(2, "#38BDF8"),
         border_radius=18,
         padding=22,
@@ -291,6 +321,7 @@ def main(page: ft.Page):
         text_size=18,
         border_color="#475569",
         focused_border_color="#38BDF8",
+        bgcolor="#1E293B",
         color="#FFFFFF",
         multiline=True,
         min_lines=1,
@@ -325,7 +356,7 @@ def main(page: ft.Page):
                 txt_endereco.value = resultado["endereco_completo"]
                 txt_cep.value = f"📮 CEP: {resultado['cep']}"
                 txt_coords.value = f"Coordenadas: {lat:.6f}, {lon:.6f}"
-                status_text.value = "✅ Endereço pronto! Toque no botão verde para copiar."
+                status_text.value = "✅ Endereço pronto! Toque no botão para copiar."
                 status_text.color = "#4ADE80"
             except Exception as err:
                 status_text.value = f"Erro ao consultar endereço: {err}"
@@ -345,16 +376,16 @@ def main(page: ft.Page):
         processar_texto_recebido(campo_link.value)
 
     def colar_e_buscar(e):
-        texto_clip = page.get_clipboard()
+        texto_clip = _get_clipboard_safe(page)
         if texto_clip:
             campo_link.value = texto_clip
             processar_texto_recebido(texto_clip)
         else:
-            status_text.value = "Nada copiado na área de transferência."
+            status_text.value = "Nada copiado na área de transferência ou cole manualmente no campo."
             status_text.color = "#FBBF24"
             page.update()
 
-    btn_colar_buscar = ft.FilledButton(
+    btn_colar_buscar = ft.Container(
         content=ft.Row(
             [
                 ft.Icon(ft.icons.CONTENT_PASTE_GO, size=26, color="#FFFFFF"),
@@ -363,27 +394,23 @@ def main(page: ft.Page):
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=10,
         ),
+        bgcolor="#000000",
         height=62,
         width=420,
-        style=ft.ButtonStyle(
-            bgcolor="#000000",
-            color="#FFFFFF",
-            side=ft.BorderSide(2, "#FFFFFF"),
-            shape=ft.RoundedRectangleBorder(radius=14),
-        ),
+        border=ft.border.all(2, "#FFFFFF"),
+        border_radius=14,
+        alignment=ft.Alignment(0, 0),
         on_click=colar_e_buscar,
     )
 
-    btn_buscar = ft.FilledButton(
-        content=ft.Text("Buscar endereço do texto digitado", size=16, color="#FFFFFF"),
+    btn_buscar = ft.Container(
+        content=ft.Text("Buscar endereço do texto digitado", size=16, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
+        bgcolor="#000000",
         height=50,
         width=420,
-        style=ft.ButtonStyle(
-            bgcolor="#000000",
-            color="#FFFFFF",
-            side=ft.BorderSide(2, "#FFFFFF"),
-            shape=ft.RoundedRectangleBorder(radius=14),
-        ),
+        border=ft.border.all(2, "#FFFFFF"),
+        border_radius=14,
+        alignment=ft.Alignment(0, 0),
         on_click=ao_clicar_buscar,
     )
 
@@ -420,4 +447,4 @@ def main(page: ft.Page):
 
 
 if __name__ == "__main__":
-    ft.app(target=main, assets_dir="assets")
+    ft.run(main, assets_dir="assets")
