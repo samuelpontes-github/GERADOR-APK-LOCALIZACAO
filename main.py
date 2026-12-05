@@ -279,7 +279,7 @@ def main(page: ft.Page):
     btn_copiar = ft.Container(
         content=ft.Row(
             [
-                ft.Icon(ft.icons.COPY_ALL, size=32, color="#FFFFFF"),
+                ft.Icon("copy", size=32, color="#FFFFFF"),
                 ft.Text("COPIAR ENDEREÇO", size=22, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
@@ -388,7 +388,7 @@ def main(page: ft.Page):
     btn_colar_buscar = ft.Container(
         content=ft.Row(
             [
-                ft.Icon(ft.icons.CONTENT_PASTE_GO, size=26, color="#FFFFFF"),
+                ft.Icon("content_paste", size=26, color="#FFFFFF"),
                 ft.Text("COLAR LINK E BUSCAR", size=18, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
