@@ -1,0 +1,23 @@
+[project]
+name = "Localizacao CEP"
+version = "1.0.0"
+description = "Abre localizacao do WhatsApp e mostra o endereco completo com CEP para copiar"
+dependencies = [
+    "flet>=0.25.0",
+    "requests",
+]
+
+[tool.flet]
+product_name = "Localizacao CEP"
+org = "br.com.localizacaocep"
+icon = "assets/icon.png"
+
+[tool.flet.flutter.dependencies]
+app_links = "^6.3.2"
+receive_sharing_intent = "^1.8.0"
+
+[tool.flet.android]
+adaptive_icon_background = "#0F172A"
+permissions = [
+    "android.permission.INTERNET"
+]
