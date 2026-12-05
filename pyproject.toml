@@ -1,5 +1,5 @@
 [project]
-name = "Localizacao CEP"
+name = "Auto Google Maps"
 version = "1.0.0"
 description = "Abre localizacao do WhatsApp e mostra o endereco completo com CEP para copiar"
 dependencies = [
@@ -8,7 +8,7 @@ dependencies = [
 ]
 
 [tool.flet]
-product_name = "Localizacao CEP"
+product_name = "Auto Google Maps"
 org = "br.com.localizacaocep"
 icon = "assets/icon.png"
 
