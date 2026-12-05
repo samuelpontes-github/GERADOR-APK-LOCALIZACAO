@@ -1,5 +1,6 @@
 import re
 import threading
+import inspect
 from urllib.parse import unquote
 import requests
 import flet as ft
@@ -165,15 +166,23 @@ def _buscar_cep_viacep(estado: str, cidade: str, rua: str) -> str:
     return ""
 
 
-def _set_clipboard_safe(page: ft.Page, texto: str):
+async def _clipboard_task(page: ft.Page, texto: str):
+    """Executa o clipboard sem passar uma lambda não-coroutine ao run_task."""
     if hasattr(page, "set_clipboard"):
-        page.set_clipboard(texto)
+        resultado = page.set_clipboard(texto)
+        if inspect.isawaitable(resultado):
+            await resultado
         return
     if hasattr(ft, "Clipboard"):
         clip = ft.Clipboard()
-        res = clip.set(texto)
-        if hasattr(res, "__await__"):
-            page.run_task(lambda: res)
+        resultado = clip.set(texto)
+        if inspect.isawaitable(resultado):
+            await resultado
+
+
+def _set_clipboard_safe(page: ft.Page, texto: str):
+    """Agenda apenas uma função async no Flet, evitando o erro do run_task."""
+    page.run_task(_clipboard_task, page, texto)
 
 
 def _get_clipboard_safe(page: ft.Page) -> str:
@@ -204,7 +213,7 @@ def main(page: ft.Page):
     page.title = "Localização com CEP"
     page.bgcolor = "#0F172A"
     page.theme_mode = ft.ThemeMode.DARK
-    page.padding = 20
+    page.padding = ft.padding.symmetric(horizontal=12, vertical=16)
     page.scroll = ft.ScrollMode.AUTO
 
     endereco_atual = {"texto": ""}
@@ -236,10 +245,11 @@ def main(page: ft.Page):
 
     txt_endereco = ft.Text(
         "Nenhum endereço carregado ainda.",
-        size=24,
+        size=20,
         weight=ft.FontWeight.BOLD,
         color="#FFFFFF",
         selectable=True,
+        text_align=ft.TextAlign.CENTER,
     )
 
     txt_cep = ft.Text(
@@ -287,10 +297,12 @@ def main(page: ft.Page):
         ),
         bgcolor="#000000",
         height=76,
-        width=420,
+        width=float("inf"),
         border=ft.Border.all(2, "#FFFFFF"),
         border_radius=16,
         alignment=ft.Alignment(0, 0),
+        padding=ft.padding.symmetric(horizontal=12, vertical=8),
+        ink=True,
         on_click=copiar_endereco,
     )
 
@@ -312,7 +324,8 @@ def main(page: ft.Page):
         bgcolor="#1E293B",
         border=ft.Border.all(2, "#38BDF8"),
         border_radius=18,
-        padding=22,
+        padding=ft.padding.symmetric(horizontal=14, vertical=18),
+        width=float("inf"),
     )
 
     campo_link = ft.TextField(
@@ -396,10 +409,12 @@ def main(page: ft.Page):
         ),
         bgcolor="#000000",
         height=62,
-        width=420,
+        width=float("inf"),
         border=ft.Border.all(2, "#FFFFFF"),
         border_radius=14,
         alignment=ft.Alignment(0, 0),
+        padding=ft.padding.symmetric(horizontal=10, vertical=8),
+        ink=True,
         on_click=colar_e_buscar,
     )
 
@@ -407,10 +422,12 @@ def main(page: ft.Page):
         content=ft.Text("Buscar endereço do texto digitado", size=16, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
         bgcolor="#000000",
         height=50,
-        width=420,
+        width=float("inf"),
         border=ft.Border.all(2, "#FFFFFF"),
         border_radius=14,
         alignment=ft.Alignment(0, 0),
+        padding=ft.padding.symmetric(horizontal=10, vertical=8),
+        ink=True,
         on_click=ao_clicar_buscar,
     )
 
@@ -437,6 +454,8 @@ def main(page: ft.Page):
             ],
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=14,
+            width=float("inf"),
+            expand=True,
         )
     )
 
