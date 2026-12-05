@@ -241,24 +241,25 @@ def main(page: ft.Page):
         feedback_copia.color = "#4ADE80"
         page.snack_bar = ft.SnackBar(
             content=ft.Text("Endereço copiado! Agora é só colar no Waze ou Google Maps.", size=18),
-            bgcolor="#166534",
         )
         page.snack_bar.open = True
         page.update()
 
-    btn_copiar = ft.ElevatedButton(
+    btn_copiar = ft.FilledButton(
         content=ft.Row(
             [
-                ft.Icon(ft.Icons.COPY_ALL, size=32, color="#FFFFFF"),
+                ft.Icon(ft.icons.COPY_ALL, size=32, color="#FFFFFF"),
                 ft.Text("COPIAR ENDEREÇO", size=22, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=12,
         ),
-        bgcolor="#16A34A",
         height=76,
         width=420,
         style=ft.ButtonStyle(
+            bgcolor="#000000",
+            color="#FFFFFF",
+            side=ft.BorderSide(2, "#FFFFFF"),
             shape=ft.RoundedRectangleBorder(radius=16),
         ),
         on_click=copiar_endereco,
@@ -279,7 +280,6 @@ def main(page: ft.Page):
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=12,
         ),
-        bgcolor="#1E293B",
         border=ft.border.all(2, "#38BDF8"),
         border_radius=18,
         padding=22,
@@ -291,7 +291,6 @@ def main(page: ft.Page):
         text_size=18,
         border_color="#475569",
         focused_border_color="#38BDF8",
-        bgcolor="#1E293B",
         color="#FFFFFF",
         multiline=True,
         min_lines=1,
@@ -355,26 +354,36 @@ def main(page: ft.Page):
             status_text.color = "#FBBF24"
             page.update()
 
-    btn_colar_buscar = ft.ElevatedButton(
+    btn_colar_buscar = ft.FilledButton(
         content=ft.Row(
             [
-                ft.Icon(ft.Icons.CONTENT_PASTE_GO, size=26, color="#FFFFFF"),
+                ft.Icon(ft.icons.CONTENT_PASTE_GO, size=26, color="#FFFFFF"),
                 ft.Text("COLAR LINK E BUSCAR", size=18, weight=ft.FontWeight.BOLD, color="#FFFFFF"),
             ],
             alignment=ft.MainAxisAlignment.CENTER,
             spacing=10,
         ),
-        bgcolor="#2563EB",
         height=62,
         width=420,
-        style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=14)),
+        style=ft.ButtonStyle(
+            bgcolor="#000000",
+            color="#FFFFFF",
+            side=ft.BorderSide(2, "#FFFFFF"),
+            shape=ft.RoundedRectangleBorder(radius=14),
+        ),
         on_click=colar_e_buscar,
     )
 
-    btn_buscar = ft.OutlinedButton(
-        content=ft.Text("Buscar endereço do texto digitado", size=16, color="#CBD5E1"),
+    btn_buscar = ft.FilledButton(
+        content=ft.Text("Buscar endereço do texto digitado", size=16, color="#FFFFFF"),
         height=50,
         width=420,
+        style=ft.ButtonStyle(
+            bgcolor="#000000",
+            color="#FFFFFF",
+            side=ft.BorderSide(2, "#FFFFFF"),
+            shape=ft.RoundedRectangleBorder(radius=14),
+        ),
         on_click=ao_clicar_buscar,
     )
 
@@ -411,4 +420,4 @@ def main(page: ft.Page):
 
 
 if __name__ == "__main__":
-    ft.app(target=main)
+    ft.app(target=main, assets_dir="assets")
